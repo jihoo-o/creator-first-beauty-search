@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Trace Beauty — Creator-first beauty search</title>
+  <style>
+    :root { --ink:#17201d; --muted:#73807b; --line:#e4e9e5; --paper:#fbfcfa; --mint:#d9efe5; --green:#287b61; --peach:#f6d8c8; --lav:#e8e2f6; --yellow:#f5e8b8; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:linear-gradient(145deg,#f5f8f4 0%,#fcfaf7 52%,#f4f0f8 100%); font:14px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; }
+    button,input { font:inherit; }
+    button { cursor:pointer; }
+    .shell { max-width:1440px; margin:0 auto; padding:28px 34px 44px; }
+    header { display:flex; align-items:flex-start; justify-content:space-between; gap:24px; margin-bottom:24px; }
+    .eyebrow { color:var(--green); font-size:11px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+    h1 { font-family:Georgia,serif; font-size:42px; letter-spacing:-.06em; line-height:1; margin:8px 0 10px; }
+    .subtitle { color:var(--muted); max-width:680px; margin:0; }
+    .status { background:#fff; border:1px solid var(--line); border-radius:18px; padding:13px 16px; min-width:220px; box-shadow:0 10px 32px #2b453411; }
+    .status strong { display:block; font-size:13px; margin-bottom:4px; }
+    .status span { color:var(--muted); font-size:12px; }
+    .layout { display:grid; grid-template-columns:minmax(0,1fr) 330px; gap:18px; align-items:start; }
+    .main, aside { background:rgba(255,255,255,.84); border:1px solid #fff; box-shadow:0 18px 55px #243b3210; border-radius:24px; }
+    .main { padding:24px; min-height:690px; }
+    aside { padding:18px; position:sticky; top:18px; }
+    .searchbar { display:flex; gap:10px; background:#fff; padding:8px; border:1px solid var(--line); border-radius:16px; box-shadow:0 8px 22px #243b3210; }
+    input { flex:1; min-width:0; border:0; outline:0; padding:10px 12px; color:var(--ink); background:transparent; }
+    .search { border:0; border-radius:11px; background:var(--ink); color:#fff; padding:0 20px; font-weight:750; }
+    .suggestions { display:flex; flex-wrap:wrap; gap:8px; margin:13px 0 22px; }
+    .chip { border:1px solid var(--line); border-radius:999px; background:#fff; padding:6px 10px; color:#53625c; font-size:12px; }
+    .chip:hover { border-color:var(--green); color:var(--green); }
+    .flow { display:grid; grid-template-columns:repeat(4,1fr); gap:9px; margin-bottom:22px; }
+    .flow-item { border-radius:14px; padding:12px; background:#f5f8f5; border:1px solid var(--line); min-height:88px; }
+    .flow-item.active { background:var(--mint); border-color:#b6dfcd; }
+    .flow-item.done { background:#edf7f1; border-color:#c9e5d5; }
+    .flow-num { color:var(--green); font-size:11px; font-weight:800; }
+    .flow-item strong { display:block; font-size:13px; margin-top:4px; }
+    .flow-item small { color:var(--muted); font-size:11px; }
+    .result-head { display:flex; align-items:end; justify-content:space-between; gap:16px; margin:12px 0 14px; }
+    h2 { font-size:20px; letter-spacing:-.03em; margin:0; }
+    .result-head p { color:var(--muted); margin:3px 0 0; font-size:12px; }
+    .view-note { color:var(--green); font-size:12px; font-weight:700; }
+    .creator { border:1px solid var(--line); border-radius:18px; padding:17px; margin:11px 0; background:#fff; }
+    .creator-top { display:flex; justify-content:space-between; gap:12px; }
+    .creator-name { font-weight:800; }
+    .platform { color:var(--muted); font-size:11px; margin-left:7px; }
+    .evidence { padding:5px 8px; border-radius:999px; font-size:10px; font-weight:800; white-space:nowrap; }
+    .direct { background:var(--mint); color:#24684f; } .community { background:var(--lav); color:#6954a0; } .fallback { background:var(--peach); color:#975133; }
+    .creator p { margin:9px 0; color:#46534e; }
+    .quote { border-left:3px solid #c6dcd1; padding-left:10px; color:#59645f !important; font-style:italic; }
+    .products { display:flex; flex-wrap:wrap; gap:7px; margin-top:10px; }
+    .product { border:1px solid #e9ecea; border-radius:10px; padding:7px 9px; font-size:12px; background:#fbfcfb; }
+    .product b { display:block; font-size:12px; } .product span { color:var(--muted); font-size:11px; }
+    .meta { display:flex; gap:13px; color:var(--muted); font-size:11px; margin-top:12px; }
+    .meta a { color:var(--green); text-decoration:none; font-weight:700; }
+    .empty { padding:42px 12px; text-align:center; color:var(--muted); }
+    .empty strong { color:var(--ink); display:block; margin-bottom:7px; }
+    .oy-final { border:1px solid #cfe5d9; background:#f3faf6; border-radius:18px; padding:15px; margin:14px 0 16px; }
+    .oy-final-head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:10px; }
+    .oy-final-head strong { font-size:14px; } .oy-final-head span { color:var(--green); font-size:11px; font-weight:800; }
+    .oy-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    .oy-card { background:#fff; border:1px solid #dcece3; border-radius:12px; padding:10px; }
+    .oy-card b { display:block; font-size:12px; line-height:1.35; } .oy-card small { color:var(--muted); display:block; margin-top:3px; }
+    .oy-card .oy-meta { display:flex; justify-content:space-between; gap:8px; margin-top:8px; color:#4d6459; font-size:11px; }
+    .oy-card a { color:var(--green); text-decoration:none; font-weight:800; }
+    .oy-card .stock { color:#2d815d; font-weight:800; } .oy-card .sold { color:#a25d43; font-weight:800; }
+    aside h3 { font-size:15px; margin:2px 0 14px; }
+    .history { display:flex; flex-direction:column; gap:8px; }
+    .history-item { display:flex; justify-content:space-between; align-items:center; gap:10px; border:1px solid var(--line); border-radius:13px; padding:10px; background:#fff; text-align:left; }
+    .history-item:hover { border-color:#b8d9ca; }
+    .history-item b { display:block; font-size:12px; } .history-item span { color:var(--muted); font-size:10px; }
+    .history-item em { color:var(--green); font-style:normal; font-size:10px; font-weight:800; }
+    .aside-foot { border-top:1px solid var(--line); margin-top:17px; padding-top:15px; color:var(--muted); font-size:11px; }
+    .legend { display:flex; gap:6px; flex-wrap:wrap; margin-top:9px; }
+    .legend span { font-size:10px; padding:4px 7px; border-radius:999px; background:#f2f4f2; }
+    @media (max-width:900px) { .layout { grid-template-columns:1fr; } aside { position:static; } .flow { grid-template-columns:repeat(2,1fr); } }
+    @media (max-width:600px) { .shell { padding:20px 14px; } header { display:block; } .status { margin-top:16px; } h1 { font-size:34px; } .main { padding:16px; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div>
+        <div class="eyebrow">Trace Beauty / creator-first search</div>
+        <h1>검색어보다, 그 룩을 만든 사람부터.</h1>
+        <p class="subtitle">SNS·유튜브에서 실제로 사용된 워딩과 제품을 역추적하고, 올리브영은 구매 가능성·후기를 확인하는 후단으로 사용합니다.</p>
+      </div>
+      <div class="status"><strong>● LIVE / Firecrawl adapter ready</strong><span>임의 검색어 연결 · local history enabled</span></div>
+    </header>
+
+    <div class="layout">
+      <main class="main">
+        <form class="searchbar" id="searchForm">
+          <input id="query" autocomplete="off" placeholder="예: 샤넬 레드 까멜리아 립앤치크밤" />
+          <button class="search" type="submit">역추적 검색</button>
+        </form>
+        <div class="suggestions" id="suggestions"></div>
+        <section class="flow" aria-label="현재 검색 플로우">
+          <div class="flow-item active" id="flow-1"><span class="flow-num">01 / DISCOVER</span><strong>SNS 역추적</strong><small>크리에이터·콘텐츠·워딩</small></div>
+          <div class="flow-item" id="flow-2"><span class="flow-num">02 / EXTRACT</span><strong>제품 추출</strong><small>브랜드·제품·쉐이드</small></div>
+          <div class="flow-item" id="flow-3"><span class="flow-num">03 / VERIFY</span><strong>올리브영 후검증</strong><small>판매·재고·후기</small></div>
+          <div class="flow-item" id="flow-4"><span class="flow-num">04 / RANK</span><strong>신호 정렬</strong><small>직접 사용·대체 근거</small></div>
+        </section>
+        <div class="result-head"><div><h2 id="resultTitle">멀멀 메이크업</h2><p id="resultSub">크리에이터 콘텐츠에서 실제 사용 제품을 찾았습니다.</p></div><span class="view-note" id="resultNote">A급 직접 사용 3건</span></div>
+        <section id="results"></section>
+      </main>
+      <aside>
+        <h3>검색 히스토리</h3>
+        <div class="history" id="history"></div>
+        <div class="aside-foot">검색 결과는 브라우저에 저장됩니다.<br />현재 화면은 조사된 Firecrawl 결과를 기반으로 한 프로토타입입니다.<div class="legend"><span>직접 사용</span><span>커뮤니티 픽</span><span>재고 fallback</span></div></div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const DATA = {
+      "멀멀 메이크업": { sub:"크리에이터 콘텐츠에서 실제 사용 제품을 찾았습니다.", note:"A급 직접 사용 4건", cards:[
+        {name:"지우비 JIU B", platform:"YouTube", badge:"직접 사용", type:"direct", quote:"‘자연스럽고 세련된 뉴트럴 톤’ · ‘브라운 톤 립’", products:[["릴리바이레드 무드잇","03 뉴트럴잇"],["어딕션 도쿄","017 낫어걸"],["롬앤 립 메이트 펜슬","01 텐더리 피치"],["지베르니 센서티브 마스카라","02 블랙 브라운"]], url:"https://www.youtube.com/watch?v=d0hkkxj2UXs", source:"영상 설명·자막"},
+        {name:"제이시 JAYCEE", platform:"YouTube", badge:"직접 사용", type:"direct", quote:"‘색을 덜 쓰는 게 아니라 선명도를 낮추는 것’", products:[["디어달리아 페탈 드롭 리퀴드 블러쉬","베어리"],["힌스 하프 문 치크","07 트렌치"],["클리오 뮤즈 마스터","03 베이지한걸음"],["얼터너티브 스테레오","01 밀크 카라멜"]], url:"https://www.youtube.com/watch?v=DZk2Sp9e4JQ", source:"비광고 선언·사용 목록"},
+        {name:"수미차올라", platform:"YouTube", badge:"직접 사용", type:"direct", quote:"‘바른 듯 안 바른 듯’ · ‘고급진 청순미’", products:[["페리페라 블러리 치크","02 피치 라테"],["프레시안 크림 블러셔","03 헬시 스마일"],["페리페라 무드 블러밤스틱","01 밀키 코랄"]], url:"https://www.youtube.com/watch?v=HbebXFzl5ts", source:"실제 발색·사용"},
+        {name:"YOUmina 유미나", platform:"YouTube", badge:"직접 사용", type:"direct", quote:"‘분위기 있는 멀멀 메이크업’ · 한복 멀멀 룩", products:[["릴리바이레드 듀이핏 팔레트","05 아몬드밀크"],["릴리바이레드 러브빔 치크밤","14 로지빔 · 15 너티빔"],["얼터너티브스테레오","01 밀크 카라멜"],["클리오 벨벳 립 펜슬","10 코지누드"]], url:"https://www.youtube.com/watch?v=troUD-hmroY", source:"타임라인·제품 목록"}
+      ]},
+      "토끼혀립": { sub:"유튜브에서 직접 발색·비교된 표현과 제품입니다.", note:"A급 직접 비교 3건", cards:[
+        {name:"쏭비SSONGBEE", platform:"YouTube", badge:"직접 비교", type:"direct", quote:"‘말랑말랑한 핑크’ · ‘미지근한 소프트 핑크’ · ‘맑고 투명한 광택’", products:[["세포라","07 핑크 파우트"],["페리페라 잉크 글래스팅","08 러브 오브 페이트"],["롬앤 글래스팅 컬러 글로스","01 피오니 발레"],["하트퍼센트","02 라이블리 핑크"]], url:"https://www.youtube.com/watch?v=pCQQZ7Lb21Y", source:"직접 사용·비교 목록"},
+        {name:"히오집", platform:"YouTube", badge:"직접 사용", type:"direct", quote:"토끼혀립 메이크업", products:[["맥","카인다섹시"],["컬러그램 탕후루 워터틴트","햅삐피치"],["페리페라 잉크 글래스팅 립글로즈","컴피코지"]], url:"https://www.youtube.com/watch?v=PNY-oFY0wmQ", source:"튜토리얼·사용 목록"},
+        {name:"나는지원g_one", platform:"YouTube", badge:"직접 사용", type:"direct", quote:"‘웜톤 토끼혀립’ · ‘핑잘봄 인생템’", products:[["퓌 3D 볼류밍 글로스","B01 바닐라 70%"],["하밍 소프트 블러쉬드 틴트","02 피치베일"],["글린트 베이크드 블러쉬","04 튤립 온"]], url:"https://www.youtube.com/watch?v=ozx06eGit-c", source:"튜토리얼·사용 목록"}
+      ]},
+      "샤넬 저렴이": { sub:"기준 제품보다 커뮤니티·크리에이터의 직접 비교를 우선했습니다.", note:"커뮤니티 픽 3건", cards:[
+        {name:"쭈기", platform:"Instagram", badge:"커뮤니티 픽", type:"community", quote:"‘샤넬 쥬르 존똑립’ · ‘3배 저렴’ · ‘분위기며 컬러가 비슷’", products:[["샤넬 루쥬 코코 플래쉬","90 쥬르"],["얼터너티브스테레오 립 포션","카라멜 글레이즈 밤 04 핑크 누가"]], url:"https://www.instagram.com/reel/Df9Xt1rC599/", source:"직접 비교·발색"},
+        {name:"김지유", platform:"YouTube", badge:"커뮤니티 픽", type:"community", quote:"샤넬 레드 까멜리아 립·치크 밤 대체 비교", products:[["손앤박 아티 스프레드 컬러 밤","01 선셋 · 02 피오니"]], url:"https://www.youtube.com/watch?v=Fi_sojK4H60", source:"광고 없는 비교"},
+        {name:"엔티티 완화 검색", platform:"fallback", badge:"재고 fallback", type:"fallback", quote:"긴 상품명이 없으면 ‘샤넬 까멜리아’ → ‘까멜리아 립앤치크’로 줄여 실제 언급을 복원합니다.", products:[["상태","정확 제품·옵션 별도 검증 필요"]], url:"#", source:"샤넬 레드 까멜리아 립앤치크밤 → 샤넬 까멜리아"}
+      ]},
+      "입문용 하이라이터": { sub:"‘입문용’이라는 단어보다 실패 리스크 신호를 추출했습니다.", note:"초보 신호 4건", cards:[
+        {name:"지냐 JinyaaBeauty", platform:"YouTube", badge:"직접 사용", type:"direct", quote:"‘초보 자냥이부터 코덕까지’", products:[["글린트 하이라이터 EX","01 밀키문"]], url:"https://www.youtube.com/watch?v=Y8TXDSYOX5I", source:"튜토리얼"},
+        {name:"이사배", platform:"YouTube", badge:"직접 사용", type:"direct", quote:"초보자 대상 단계별 하이라이터 사용", products:[["투슬래시포 스트로빙 페이스 큐브","핑크 베이지"]], url:"https://www.youtube.com/watch?v=po4uyYWD4nY", source:"초보 튜토리얼"},
+        {name:"검색 신호", platform:"SNS wording", badge:"초보 신호", type:"community", quote:"‘은은한 발광’ · ‘얇은 밀착’ · ‘양 조절 쉬움’ · ‘경계가 잘 안 생김’", products:[["판정 규칙","제품명과 함께 재검색"]], url:"#", source:"워딩 추출"}
+      ]},
+      "자연스러운 하이라이터": { sub:"강한 펄보다 투명 광·습식 타입을 우선한 결과입니다.", note:"자연스러움 신호 3건", cards:[
+        {name:"우정", platform:"YouTube", badge:"직접 사용", type:"direct", quote:"‘자연스러운 양감’ · ‘촉촉한 습식 타입’ · ‘손가락으로 톡톡’", products:[["Gucci Glow Highlighter","Opal Pink"],["Make Up For Ever Artist Highlighter","Wherever Pearl"],["2AN Pure Glass Highlighter","Clear"]], url:"https://www.youtube.com/watch?v=1mWIT9RDLdg", source:"사용 맥락 명시"},
+        {name:"길뷰티 길주쌤", platform:"YouTube", badge:"직접 사용", type:"direct", quote:"리퀴드 타입은 광이 자연스럽지만 초보자는 어렵게 느낄 수 있음", products:[["CANMAKE","01 Moonlight Gem"],["LUMMIR","01 Rose Shell Veil"]], url:"https://www.youtube.com/watch?v=Q8r_2IN838U", source:"튜토리얼·주의점"}
+      ]},
+      "입문용 블러셔": { sub:"실패 적음·수채화 발색·베이스 유지 신호를 우선했습니다.", note:"초보 신호 4건", cards:[
+        {name:"이사배", platform:"YouTube", badge:"직접 사용", type:"direct", quote:"‘초보자를 위한 가장 쉬우면서 실패 없는 데일리 메이크업’ · ‘부드러운 젤리 블러셔’", products:[["MAC Glow Play Blush","No Shame"]], url:"https://www.youtube.com/watch?v=gaVyNDaxvxU", source:"초보 튜토리얼"},
+        {name:"사요", platform:"Instagram", badge:"커뮤니티 픽", type:"community", quote:"‘실패 없는 쿨톤 꿀템’ · ‘수채화 발색’ · ‘모공 블러’", products:[["VDL","디어 모브"],["어바웃톤","무드 라벤더"],["미샤","라벤더 퍼퓸"],["2aN","핑크 텐션"]], url:"https://www.instagram.com/reel/DfvdcNNgJve/", source:"릴스·제품 언급"}
+      ]},
+      "올리브영 백화점 대체품": { sub:"Firecrawl로 발견한 백화점 대체 콘텐츠를 테스트 케이스로 수집했습니다.", note:"승격 대기 1건", cards:[
+        {name:"썸블리", platform:"YouTube", badge:"수집 원문", type:"community", quote:"‘백화점 대체품 추천’ · 샤넬 립앤치크 · 구찌 하이라이터 · 퓌 푸딩팟", products:[["샤넬 립앤치크","제품 후보 추출 대기"],["구찌 하이라이터","제품 후보 추출 대기"],["퓌 푸딩팟","제품 후보 추출 대기"]], url:"https://www.youtube.com/watch?v=eq9rhB14kuk", source:"Firecrawl 검색 결과·승격 대기"},
+        {name:"자가증강 큐", platform:"engine", badge:"검증 대기", type:"fallback", quote:"원문은 확보했지만 영상 본문에서 제품·쉐이드를 추출한 뒤 올리브영 후검증을 거쳐야 추천 데이터가 됩니다.", products:[["상태","needs_product_extraction"],["규칙","광고 여부·제품명·쉐이드 확인"]], url:"#", source:"docs/ENGINE.md"}
+      ]}
+    };
+    const OY = {
+      "멀멀 메이크업":[["토니모리 퍼펙트 립스 쇼킹 립","11,250원 · 리뷰 71,497","판매 중","https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000205485"],["네이밍 하이 듀 립 글레이즈","13,600원 · 리뷰 5,098","판매 중","https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000257218"],["네이밍 오버 듀 글로시 립 틴트","13,600원 · 리뷰 11,671","판매 중","https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000235351"],["딘토 베어글로스 립틴트","12,900원 · 리뷰 1,647","판매 중","https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000259173"]],
+      "토끼혀립":[["페리페라 잉크 글래스팅 립글로스","8,900원 · 리뷰 17,076","판매 중","https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000200745"],["롬앤 글래스팅 컬러 글로스","9,900원 · 리뷰 537","판매 중","https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000262660"]],
+      "샤넬 저렴이":[["라카 퍼펙트 트윈 립","22,000원 · 리뷰 10,806","판매 중 · 라인 후보","https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000255256"],["라카 본딩 글로우 립스틱","19,000원 · 리뷰 3,935","판매 중 · 라인 후보","https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000186030"],["클리오 볼륨 메이트 블러 틴트/글로스","18,000원 · 리뷰 7,775","판매 중 · 유사 후보","https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000224939"]],
+      "자연스러운 하이라이터":[["투에이엔 퓨어 글래시 하이라이터","10,800원 · 리뷰 21,249","판매 중","https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000206084"],["클리오 글래스 앤 하이라이터","14,000원 · 리뷰 12,775","판매 중","https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000205821"],["글린트 하이라이터EX","25,000원 · 리뷰 4,344","판매 중","https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000258889"]],
+      "입문용 하이라이터":[["글린트 하이라이터EX","25,000원 · 리뷰 4,344","판매 중","https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000258889"],["투에이엔 퓨어 글래시 하이라이터","10,800원 · 리뷰 21,249","판매 중","https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000206084"],["투슬래시포 스트로빙 페이스 큐브","26,600원 · 리뷰 3,076","판매 중","https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000227782"]],
+      "입문용 블러셔":[["어뮤즈 듀 세럼 리퀴드 블러쉬","15,300원 · 리뷰 11,224","판매 중","https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000263020"],["릴리바이레드 러브빔 치크밤","9,800원 · 리뷰 71,024","판매 중","https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000001004489"],["네이밍 플러피 파우더 블러쉬","11,800원 · 리뷰 60,076","판매 중","https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000171371"],["디어달리아 페탈 드롭 리퀴드 블러쉬","21,250원 · 리뷰 25,037","판매 중","https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000238828"]],
+      "올리브영 백화점 대체품":[["라카 퍼펙트 트윈 립","22,000원 · 리뷰 10,806","판매 중 · 후보 검증 필요","https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000255256"],["클리오 글래스 앤 하이라이터","14,000원 · 리뷰 12,775","판매 중 · 후보 검증 필요","https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000205821"],["퓌 푸딩팟","상품명·옵션 추출 대기","올리브영 매칭 대기","https://www.oliveyoung.co.kr/store/search/getSearchMain.do?query=%ED%93%8C%20%ED%91%B8%EB%94%A9%ED%8C%9F"]]
+    };
+    const suggestions = ["토끼혀립","샤넬 저렴이","멀멀 메이크업","자연스러운 하이라이터","입문용 하이라이터","입문용 블러셔","올리브영 백화점 대체품"];
+    const keyFor = q => { const exact = Object.keys(DATA).find(k=>k===q); if(exact) return exact; if(q.includes("멀멀")) return "멀멀 메이크업"; if(q.includes("토끼혀")) return "토끼혀립"; if(q.includes("샤넬")) return "샤넬 저렴이"; if(q.includes("블러셔")) return "입문용 블러셔"; if(q.includes("하이라이터") && q.includes("자연")) return "자연스러운 하이라이터"; if(q.includes("하이라이터")) return "입문용 하이라이터"; return null; };
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[c]));
+    function renderBase(q, save=true) { const key=keyFor(q)||q; const d=DATA[key]; document.getElementById("query").value=q; document.getElementById("resultTitle").textContent=d?key:`${q} · SNS 역추적`; document.getElementById("resultSub").textContent=d?d.sub:"정확 검색 결과가 없어 핵심 엔티티를 줄여 SNS·커뮤니티에서 재검색할 준비가 됐습니다."; document.getElementById("resultNote").textContent=d?d.note:"완화 검색 대기"; const box=document.getElementById("results"); box.innerHTML=d?d.cards.map(c=>`<article class="creator"><div class="creator-top"><div><span class="creator-name">${esc(c.name)}</span><span class="platform">${esc(c.platform)}</span></div><span class="evidence ${c.type}">${esc(c.badge)}</span></div><p class="quote">${esc(c.quote)}</p><div class="products">${c.products.map(p=>`<div class="product"><b>${esc(p[0])}</b><span>${esc(p[1])}</span></div>`).join("")}</div><div class="meta"><span>${esc(c.source)}</span><a href="${c.url}" target="_blank" rel="noreferrer">원문 보기 ↗</a></div></article>`).join(""): `<div class="empty"><strong>정확한 상품명으로는 아직 매칭되지 않았어요.</strong>‘${esc(q)}’ → 핵심 브랜드/제품명 → SNS 후기·영상 → 올리브영 후검증 순서로 확장합니다.</div>`; if(save) { const h=JSON.parse(localStorage.getItem("trace-history")||"[]").filter(x=>x.q!==q); h.unshift({q, key:keyFor(q)||null, time:new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"})}); localStorage.setItem("trace-history",JSON.stringify(h.slice(0,12))); renderHistory(); } }
+    function render(q, save=true) { const key=keyFor(q)||q; renderBase(q, save); const final=OY[key]||[]; const recent=key==="멀멀 메이크업"?`<section class="oy-final" style="background:#fffaf0;border-color:#eee1bb"><div class="oy-final-head"><strong>최근 30일 급상승 콘텐츠</strong><span>조회수 정렬 · Firecrawl YouTube</span></div><div class="oy-grid"><div class="oy-card"><b>노연우 YEONWOO · 분위기 만들어주는 메이크업</b><small>1개월 전 · 조회수 499,655회</small><div class="oy-meta"><span class="stock">트렌드 신호</span><a href="https://www.youtube.com/watch?v=GBEFQUxHaBs" target="_blank" rel="noreferrer">영상 보기 ↗</a></div></div><div class="oy-card"><b>하나둘세민 SEMIN · 멀멀 말고 연말 메이크업</b><small>2주 전 · 조회수 74,828회</small><div class="oy-meta"><span class="stock">트렌드 신호</span><a href="https://www.youtube.com/watch?v=9abCyFK15V4" target="_blank" rel="noreferrer">영상 보기 ↗</a></div></div><div class="oy-card"><b>혜리미 HYERIMI · 미지근 멀멀 블러셔 10개 추천</b><small>2주 전 · 조회수 32,492회</small><div class="oy-meta"><span class="stock">올영 제품 문맥</span><a href="https://www.youtube.com/watch?v=szfZc0XcE4Y" target="_blank" rel="noreferrer">영상 보기 ↗</a></div></div><div class="oy-card"><b>하네 HANE · 누디 멀멀 신상립 비교발색</b><small>4주 전 · 조회수 20,379회 · 광고 없음</small><div class="oy-meta"><span class="stock">제품 추출 우선</span><a href="https://www.youtube.com/watch?v=eKzNQnXYYtQ" target="_blank" rel="noreferrer">영상 보기 ↗</a></div></div></div></section>`:""; if(!final.length&&!recent) return; const html=`<section class="oy-final"><div class="oy-final-head"><strong>최종 추천 · 올리브영에서 확인된 상품</strong><span>${final.filter(x=>x[2].includes("판매 중")).length}개 판매 중</span></div><div class="oy-grid">${final.map(x=>`<div class="oy-card"><b>${esc(x[0])}</b><small>${esc(x[1])}</small><div class="oy-meta"><span class="${x[2].includes("판매 중")?"stock":"sold"}">${esc(x[2])}</span><a href="${x[3]}" target="_blank" rel="noreferrer">상품 보기 ↗</a></div></div>`).join("")}</div></section>`; document.getElementById("results").insertAdjacentHTML("afterbegin",recent+html); }
+    async function runFlow(q) { const button=document.querySelector(".search"); button.disabled=true; button.textContent="수집 중…"; const steps=[[1,"SNS 검색 중","크리에이터·콘텐츠 신호 수집"],[2,"제품 추출 중","브랜드·제품·쉐이드 식별"],[3,"올리브영 검증 중","가격·후기·재고 확인"],[4,"결과 정렬 중","직접 사용·대체 신호 반영"]]; document.querySelectorAll(".flow-item").forEach(el=>el.classList.remove("active","done")); for (const [n,title,detail] of steps) { const el=document.getElementById(`flow-${n}`); el.classList.add("active"); el.querySelector("strong").textContent=title; el.querySelector("small").textContent=detail; await new Promise(resolve=>setTimeout(resolve, n===1?260:220)); el.classList.remove("active"); el.classList.add("done"); } render(q); document.getElementById("flow-4").classList.add("active"); document.getElementById("flow-4").querySelector("strong").textContent="검색 완료"; document.getElementById("flow-4").querySelector("small").textContent="올리브영 최종 후보 표시"; button.disabled=false; button.textContent="역추적 검색"; }
+    function renderLive(payload, q) { document.getElementById("resultTitle").textContent=q; document.getElementById("resultSub").textContent="Firecrawl 실시간 검색 결과 · 올리브영 공식 결과를 최종 후보로 분리했습니다."; document.getElementById("resultNote").textContent=`원문 ${payload.sources.length}건 · 올리브영 ${payload.oliveyoung.length}건`; const oy=payload.oliveyoung; const sources=payload.sources; document.getElementById("results").innerHTML=`<section class="oy-final"><div class="oy-final-head"><strong>최종 후보 · Firecrawl이 찾은 올리브영 결과</strong><span>${oy.length}건</span></div><div class="oy-grid">${oy.length?oy.map(x=>`<div class="oy-card"><b>${esc(x.title||"올리브영 상품/페이지")}</b><small>${esc(x.description||"공식 올리브영 검색 결과")}</small><div class="oy-meta"><span class="stock">공식 도메인</span><a href="${x.url}" target="_blank" rel="noreferrer">열기 ↗</a></div></div>`).join(""):"<div class=\"empty\">올리브영 공식 결과를 찾지 못했습니다.</div>"}</div></section><h3 style="margin:18px 0 8px">SNS·커뮤니티 원문 근거</h3>${sources.map(x=>`<article class="creator"><div class="creator-top"><div><span class="creator-name">${esc(x.title||"검색 결과")}</span><span class="platform">Firecrawl web</span></div><span class="evidence community">원문 근거</span></div><p>${esc(x.description||"요약 없음")}</p><div class="meta"><a href="${x.url}" target="_blank" rel="noreferrer">원문 보기 ↗</a></div></article>`).join("")}`; }
+    async function runLiveFlow(q) { const button=document.querySelector(".search"); button.disabled=true; button.textContent="Firecrawl 검색 중…"; const steps=[[1,"SNS 검색 중","Firecrawl web search"],[2,"제품 추출 중","원문 결과 정리"],[3,"올리브영 검증 중","site:oliveyoung.co.kr 검색"],[4,"결과 정렬 중","공식 도메인 우선"]]; document.querySelectorAll(".flow-item").forEach(el=>el.classList.remove("active","done")); try { let payload; for (const [n,title,detail] of steps) { const el=document.getElementById(`flow-${n}`); el.classList.add("active"); el.querySelector("strong").textContent=title; el.querySelector("small").textContent=detail; if(n===3) { const response=await fetch("/api/search",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query:q})}); payload=await response.json(); if(!response.ok) throw new Error(payload.error||"검색 실패"); } await new Promise(resolve=>setTimeout(resolve,160)); el.classList.remove("active"); el.classList.add("done"); } renderLive(payload,q); document.getElementById("flow-4").classList.add("active"); document.getElementById("flow-4").querySelector("strong").textContent="검색 완료"; document.getElementById("flow-4").querySelector("small").textContent="Firecrawl 결과 표시"; const h=JSON.parse(localStorage.getItem("trace-history")||"[]").filter(x=>x.q!==q); h.unshift({q,key:null,time:new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"})}); localStorage.setItem("trace-history",JSON.stringify(h.slice(0,12))); renderHistory(); } catch (error) { document.getElementById("resultTitle").textContent="실시간 검색을 완료하지 못했습니다"; document.getElementById("resultSub").textContent=error.message; document.getElementById("resultNote").textContent="라이브 연결 필요"; document.getElementById("results").innerHTML=`<div class="empty"><strong>Firecrawl 연결 설정이 필요합니다.</strong>터미널에서 <code>FIRECRAWL_API_KEY=... node app/server.mjs</code>로 서버를 시작한 뒤 다시 검색하세요.</div>`; } finally { button.disabled=false; button.textContent="역추적 검색"; } }
+    function renderHistory(){ const h=JSON.parse(localStorage.getItem("trace-history")||"[]"); const list=h.length?h:[{q:"멀멀 메이크업",time:"기본 예시"},{q:"토끼혀립",time:"기본 예시"},{q:"샤넬 저렴이",time:"기본 예시"}]; document.getElementById("history").innerHTML=list.map(x=>`<button class="history-item" data-q="${esc(x.q)}"><span><b>${esc(x.q)}</b><span>${esc(x.time)}</span></span><em>실시간 재검색</em></button>`).join(""); document.querySelectorAll(".history-item").forEach(b=>b.onclick=()=>runLiveFlow(b.dataset.q)); }
+    document.getElementById("suggestions").innerHTML=suggestions.map(s=>`<button class="chip" data-q="${esc(s)}">${esc(s)}</button>`).join(""); document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>runLiveFlow(b.dataset.q)); document.getElementById("searchForm").onsubmit=e=>{e.preventDefault(); const q=document.getElementById("query").value.trim(); if(q) runLiveFlow(q);}; render("멀멀 메이크업",false); renderHistory();
+  </script>
+</body>
+</html>
