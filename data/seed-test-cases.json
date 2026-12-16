@@ -1,0 +1,45 @@
+[
+  {
+    "id": "fc-2026-001",
+    "query": "올리브영 백화점 대체품",
+    "source": {
+      "platform": "youtube",
+      "creator": "썸블리",
+      "url": "https://www.youtube.com/watch?v=eq9rhB14kuk",
+      "title": "백화점 대체품 추천 리뷰 올리브영 세일, 다이소 화장품 저렴이 추천템",
+      "excerpt": "샤넬 립앤치크, 구찌 하이라이터, 퓌 푸딩팟, 애교살 글리터, 커버 컨실러 추천",
+      "evidence_grade": "B_creator_context",
+      "ad_status": "unknown"
+    },
+    "status": "needs_product_extraction",
+    "oliveyoung": {"match_type": "unverified", "availability": "unverified"}
+  },
+  {
+    "id": "fc-2026-002",
+    "query": "멀멀 메이크업",
+    "source": {
+      "platform": "youtube",
+      "creator": "지우비 JIU B",
+      "url": "https://www.youtube.com/watch?v=d0hkkxj2UXs",
+      "title": "멀멀한 메이크업 자연스럽고 세련된 뉴트럴 톤",
+      "evidence_grade": "A_direct_use"
+    },
+    "candidate": {"products": ["릴리바이레드 무드잇 03 뉴트럴잇", "어딕션 도쿄 017 낫어걸", "롬앤 립 메이트 펜슬 01 텐더리 피치"]},
+    "status": "accepted_with_oliveyoung_followup"
+  },
+  {
+    "id": "fc-2026-003",
+    "query": "멀멀 메이크업",
+    "source": {
+      "platform": "youtube",
+      "creator": "노연우 YEONWOO",
+      "url": "https://www.youtube.com/watch?v=GBEFQUxHaBs",
+      "title": "분위기 만들어주는 메이크업",
+      "published_text": "1개월 전",
+      "view_count_text": "조회수 499,655회",
+      "evidence_grade": "B_creator_context"
+    },
+    "freshness": {"window": "month", "sort": "view_count", "status": "high_velocity_signal"},
+    "status": "needs_product_extraction_before_oliveyoung_rank"
+  }
+]
